@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- No maxSdkVersion here. It would also limit the permissions that the app declares itself. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS" />
+
+    <application>
+        <!-- Since Android 14 it needs a permission for its type. An app that wants it has to add FOREGROUND_SERVICE_DATA_SYNC
+             itself, because Google Play asks for a reason. The others only use the job. -->
+        <service
+            android:name="io.github.saifullah.nurani.kdor.internal.KdorForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync"
+            tools:ignore="ForegroundServicePermission" />
+
+        <service
+            android:name="io.github.saifullah.nurani.kdor.internal.KdorJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <receiver
+            android:name="io.github.saifullah.nurani.kdor.internal.KdorActionReceiver"
+            android:exported="false" />
+
+        <provider
+            android:name="io.github.saifullah.nurani.kdor.KdorFileProvider"
+            android:authorities="${applicationId}.kdor.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/kdor_file_paths" />
+        </provider>
+
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="io.github.saifullah.nurani.kdor.KdorInitializer"
+                android:value="androidx.startup" />
+        </provider>
+    </application>
+</manifest>
